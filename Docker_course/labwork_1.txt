@@ -1,0 +1,186 @@
+
+~ 
+root@controlplane ▶ docker --version
+Docker version 26.1.5, build a72d7cdbeb991662bf954bfb8d02274124af21e3
+
+~ 
+root@controlplane ▶ docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+~ 
+root@controlplane ▶ docker images -q | wc -l
+9
+
+~ 
+root@controlplane ▶ docker run -d --name my-redis redis
+d5f4a6a9e1e5446136e7c4db67c6e5f728d881034ee2147e47d5194f8e4df0aa
+
+~ 
+root@controlplane ▶ docker stop my-redis
+my-redis
+
+~ 
+root@controlplane ▶ docker ps -q | wc -l
+0
+
+~ 
+root@controlplane ▶ docker ps -q | wc -l
+4
+
+~ 
+root@controlplane ▶ docker ps -a -q | wc -l
+6
+
+~ 
+root@controlplane ▶ docker ps -a
+CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS                     PORTS     NAMES
+2beb70875a7f   alpine         "sleep 1000"             2 minutes ago   Up 2 minutes                         pedantic_sinoussi
+808e92efc058   nginx:alpine   "/docker-entrypoint.…"   2 minutes ago   Up 2 minutes               80/tcp    nginx2
+739f0f5020a5   nginx:alpine   "/docker-entrypoint.…"   2 minutes ago   Up 2 minutes               80/tcp    nginx1
+fc11e851a5d0   alpine         "/bin/sh"                2 minutes ago   Exited (0) 2 minutes ago             infallible_hopper
+9a623ffe8ca0   ubuntu         "sleep 1000"             2 minutes ago   Up 2 minutes                         drunkin_mendeleev
+d5f4a6a9e1e5   redis          "docker-entrypoint.s…"   3 minutes ago   Exited (0) 3 minutes ago             my-redis
+
+~ 
+root@controlplane ▶ docker stop $(docker ps -q)
+2beb70875a7f
+808e92efc058
+739f0f5020a5
+9a623ffe8ca0
+
+~ took 10s 
+root@controlplane ▶ docker rm $(docker ps -a -q)
+2beb70875a7f
+808e92efc058
+739f0f5020a5
+fc11e851a5d0
+9a623ffe8ca0
+d5f4a6a9e1e5
+
+~ 
+root@controlplane ▶ docker ps -a --filter "ancestor=ubuntu" -q | xargs -r docker rm -f
+
+~ 
+root@controlplane ▶ docker rmi ubuntu
+Untagged: ubuntu:latest
+Untagged: ubuntu@sha256:a08e551cb33850e4740772b38217fc1796a66da2506d312abe51acda354ff061
+Deleted: sha256:65ae7a6f3544bd2d2b6d19b13bfc64752d776bc92c510f874188bfd404d205a3
+Deleted: sha256:107cbdaeec042e6154640c94972c638f4e2fee795902b149e8ce9acbd03d59d7
+
+~ 
+root@controlplane ▶ docker pull nginx:1.19-alpine
+1.19-alpine: Pulling from library/nginx
+540db60ca938: Pull complete 
+197dc8475a23: Pull complete 
+39ea657007e5: Pull complete 
+37afbf7d4c3d: Pull complete 
+0c01f42c3df7: Pull complete 
+d590d87c9181: Pull complete 
+Digest: sha256:07ab71a2c8e4ecb19a5a5abcfb3a4f175946c001c8af288b1aa766d67b0d05d2
+Status: Downloaded newer image for nginx:1.19-alpine
+docker.io/library/nginx:1.19-alpine
+
+~ took 2s 
+root@controlplane ▶ docker run -d --name webapp nginx:1.19-alpine
+f56023b270d2c7d2d5bb42bc1046171ec8ef0c4abcc7c4cd5e48f0277a789192
+
+~ 
+root@controlplane ▶ docker stop $(docker ps -q)
+f56023b270d2
+
+~ 
+root@controlplane ▶ docker rm $(docker ps -a -q)
+f56023b270d2
+
+~ 
+root@controlplane ✗ docker rmi $(docker images -q) -f
+Untagged: mysql:latest
+Untagged: mysql@sha256:2426e028f770e7e87aaaddb1f3cef472679279c1a2d94547e7a6acc4f111f8f0
+Deleted: sha256:245a6c909dc00c041c6b32045a9d0e42d063f1d6130f5599113d73d69f9154c4
+Deleted: sha256:bf25d691ca75548658c3c2afe60cad803bc7b01de891d62c93b073c49d2da3d8
+Deleted: sha256:5b7e39b01436fd9403852b610b3b22a3ec45a3404c71184c29ee0e7391339c92
+Deleted: sha256:fca0cb5ed84392864bed182218f3ab1d78297a8faeb975ea4f6142580de5f4f7
+Deleted: sha256:832361cd7e44fdfef72ca4524ebfeac9cf83f673a719b83e24adc6d67e956187
+Deleted: sha256:e74400d08b3d9d6bb7d8a2659cf1c8e29787f6f24f2725e4096aa1dd21411b4c
+Deleted: sha256:5f247460e4ae49162e50fdb38a8c7caa35edc841e97003ae7ee11f56795277eb
+Deleted: sha256:06f14f014c05500f7c4713b30d554d18a358cc1d52ccabaf7f092107d35de447
+Deleted: sha256:3145a4dfb80191fa32a3cc9a4bd429c413ce55fe42b5db5f1cb1f870d7c0e30c
+Deleted: sha256:87424eb24b9c901ca4fb65d71d2182d97df37b23ab7c04d525c06a5dd85faf55
+Deleted: sha256:1ab2dc8eb50e59adc061cafaafd3fe321110c29b501089540e1a5bdcbebcdcbe
+Untagged: alpine:latest
+Untagged: alpine@sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1
+Deleted: sha256:9234e8fb04c47cfe0f49931e4ac7eb76fa904e33b7f8576aec0501c085f02516
+Untagged: nginx:latest
+Untagged: nginx@sha256:84ec966e61a8c7846f509da7eb081c55c1d56817448728924a87ab32f12a72fb
+Deleted: sha256:2cd1d97f893f70cee86a38b7160c30e5750f3ed6ad86c598884ca9c6a563a501
+Deleted: sha256:3c1159cd77f83ede793fc21502ae30b39b04378b6b1b625451d701d555cc1cb9
+Deleted: sha256:221aaee6035b28a744a32189b7ff7853e07f6574185366a2272fb5e525e4e99e
+Deleted: sha256:701d5f8b1f92711c04588f86fe9b55b671bce6ba151a905644d5c79130a86db9
+Deleted: sha256:ab872be34a56e3b35c2caf7d2cbe335802742bd186e3fcbdd7d5228c36f6ef27
+Deleted: sha256:5064a019a0ed54289625d07404c88528252b0515dd3426dd8c400940e939c5a9
+Deleted: sha256:afe100bec4630446753dc1c0de8318b853d4bea6c897fa4c2aa19fab4d0bbdf4
+Untagged: redis:latest
+Untagged: redis@sha256:f957ce918b51f3ac10414244bedd0043c47db44a819f98b9902af1bd9d0afcea
+Deleted: sha256:0378d73bea8bd76b6c29a03b1824042f23a097e44b5bc0fbb934ff4a7dff4b5d
+Deleted: sha256:4f7c09da0d8d9e47fbc2b99072fcafa187134efa903805eca353e9154e6c959c
+Deleted: sha256:d9ede59b5edce27ab1281b050b8613082845d48fc149a9d856b093bec63ffa39
+Deleted: sha256:bdd1e111aca3f4499cfe884e01c8b496c34a166599a8259ed45eb27b4193f16c
+Deleted: sha256:3f504ea7423d74074b1a823370112b53558058181c6ad7eaf1d590214288aa39
+Deleted: sha256:b0e251c6cbaedf907a362e99eaf1784266dbac01a76c840ae3a12d09c079ee48
+Deleted: sha256:0f02bc77b349dd5a8dd9193b62c2987f87143656d46c6bbd301662e13d7498ca
+Untagged: nginx:alpine
+Untagged: nginx@sha256:d67ea0d64d518b1bb04acde3b00f722ac3e9764b3209a9b0a98924ba35e4b779
+Deleted: sha256:d6adbc7fd47ec44ff968ea826c84f41d0d5a70a2dce4bd030757f9b7fe9040b8
+Deleted: sha256:eaeac3d06464bd502e83c7b70769dd4e3297d336ed3f222715e7fe65f1191857
+Deleted: sha256:9b1b8eed3aa5a8d416502018803e4362ff022d230fc8afc666fc9e24b11091cc
+Deleted: sha256:15b574c25135fc2ec07564fb4437901f5ddd0e01e01ef77d385770b6a999d50f
+Deleted: sha256:a539ae0abb1b415900b41d2f1b7693fd51c64dcf272ef9c7c66e740a122c0d78
+Deleted: sha256:2e459a00e6d75d1c6451b14da34e9b1c406cfc31c4783fe6ecd2b69e583862bd
+Deleted: sha256:3a911394a947eb016bdf0c134c3b05a89ea09b997d3601bd2678dc969e873b1a
+Deleted: sha256:e6bbf0b400bf1cd15029c06a499f4d8d0512b864f4ecc8d73d4510d06b66ad5a
+Deleted: sha256:418dccb7d85a63a6aa574439840f7a6fa6fd2321b3e2394568a317735e867d35
+Untagged: postgres:latest
+Untagged: postgres@sha256:4d89c904835259bc58876520e56267ca07a4ebd6a027f7814bbbf91b50d685be
+Deleted: sha256:8663c6099632b20b61322e6f9a0a6aa4034ed061bfec05949566f352b92dc5fa
+Deleted: sha256:eec7d8f5fc4d87c1e44450af45a9f1a7eef5b2e76d9ae894a9aa00981bd962ae
+Deleted: sha256:3a5a2458950aafacb2fc3b02babd28d2fd6c4cce738978e85c186b654adf34e6
+Deleted: sha256:1b239c583616f7ecbb1e16e80768dcbfff57051e988f44b6389b17525d496010
+Deleted: sha256:afa5821534cbc5fcb8dbab5c3f8ca18b3149be0eaaae55a420a6fa6097cadff1
+Deleted: sha256:3531aba21ee83b011a92aa638ae2f6f71294973ae9dc125fe78dabf42109ad1f
+Deleted: sha256:81de8fb5c817f925b43e3ec62fc7248da62a9c94540b2d577e4725515260bed4
+Deleted: sha256:dcb438c5dea64d4ec513bba012388cc47aac5fbae2308184f5ae771d8578357b
+Deleted: sha256:99dd9c2453bb9fbd53793af006c243431915ffa4e358193b98df596e27caafaa
+Deleted: sha256:0bbba2cf67757a51870006053fefa817bad3b4dfb8ddce65a54419190bcb0f8c
+Deleted: sha256:241a524d36c711479e5b61ba7373153a4887a6c79b2784d943bfbb8b8c9ac985
+Deleted: sha256:5fbc9700dbf6c5c044879ba4d81e35a8540870393c25c9468581563b18b77a88
+Deleted: sha256:7a9f2029c5ff74bb4fe74341492c10de1caab925768261ba7456b1954be96990
+Deleted: sha256:19750c50b2dfb82820702d4321b4d44c91eb3026f33ceb14e3f7d2b6fc2211f7
+Deleted: sha256:7cc7fe68eff66f19872441a51938eecc4ad33746d2baa3abc081c1e6fe25988e
+Untagged: nginx:1.19-alpine
+Untagged: nginx@sha256:07ab71a2c8e4ecb19a5a5abcfb3a4f175946c001c8af288b1aa766d67b0d05d2
+Deleted: sha256:a64a6e03b0551e1cefa94db6cc6677fb1efed3c557d173f79584ff4ec474b5ae
+Deleted: sha256:d950b497e5a0787af1b4a04e0298b693501d756b610b09e5501bc0d1feb02465
+Deleted: sha256:01270ad0039edf3793b69b5374505aad02fc2e4464f460215a803fa728eaef8c
+Deleted: sha256:ac0a87a7573b9beacc5b597fdf1165de47504fd447b5cb7ee4e97a433f8e7895
+Deleted: sha256:163a1da5e695d11c7f885e360da692ad126f51e9456d1b0b91266773e6c732b4
+Deleted: sha256:d3658096dce40fe9c464f3d02006e3945545827c8581212c1e274da7dc033cbc
+Deleted: sha256:b2d5eeeaba3a22b9b8aa97261957974a6bd65274ebd43e1d81d0a7b8b752b116
+Untagged: rotorocloud/webapp-mysql:latest
+Untagged: rotorocloud/webapp-mysql@sha256:00c45f02730bc5cc06a71098ca43ed3ecdfd3639ffd48398e5c378029e7cfb3f
+Deleted: sha256:8f183a7f22c73583a265c0f450ad15e63b3d98deb6e9ba3572d6d2f429b51e55
+Deleted: sha256:1775a2659e68e56be314103a1f1f9482d7c78e765e278e86642c63e0d181d64d
+Deleted: sha256:fa81ce27ddea143ed45cd4c3925f9d514dd9549415656b253f52b92bff5950eb
+Deleted: sha256:4ac6a74f9d1bf1e79a6ed8a39309b255b063b90df5751d404081cefb4c181c94
+Untagged: rotorocloud/simple-webapp-rockets:latest
+Untagged: rotorocloud/simple-webapp-rockets@sha256:e177cca3a70f1a5b1f2ebe40e8fa0fa3a5eae44aa2498acf037897f1ec1d5843
+Deleted: sha256:c8ce52347f195f41fba12d230fbf8af1b9612dfc1aaa38a3e6148f779d4eb8f3
+Deleted: sha256:052351475a70ff0d118737015d5b3eba5289d93f9ec8d8fc76b74fb26b28eae7
+Deleted: sha256:cc1c34c38f1531bb90579032e37efc283f70f1a11c6fa6236deeed388421b0c4
+Deleted: sha256:8eada604a49ded3384735fece3c0abb0e13b31828e74f013b83e5a8b81ce4847
+Deleted: sha256:843d9df39604c5fb7d00e748539897a2d95f1166081139221a940a60f2715963
+Deleted: sha256:5d3b2d619709e7e22cd790668544ec7eb6a7b27ea41878ff2d515b12dcb4b978
+Deleted: sha256:249a5704285815266ba3959148b6d3626eccb4357d1a4894fd12912b4bf0eb02
+Deleted: sha256:ace0eda3e3be35a979cec764a3321b4c7d0b9e4bb3094d20d3ff6782961a8d54
+
+~ took 2s 
+root@controlplane ▶ 
