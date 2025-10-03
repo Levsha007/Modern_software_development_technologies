@@ -1,0 +1,95 @@
+
+~ 
+max@student-node ▶ nano /home/max/playbooks/practice.yam
+
+~ took 22s 
+max@student-node ▶ nano /home/max/playbooks/practice.yam
+
+~ took 25s 
+max@student-node ▶ yq -i '.property2 = "value2"' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '.color = "red" | .weight = "90g"' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '.employee.name = "john" | .employee.gender = "male" | .employee.age = 24' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '.employee.address.city = "edison" | .employee.address.state = "new jersey" | .employee.address.country = "united states"' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '.apples += ["golden"]' /home/max/playbooks/practice.yaml
+Error: cannot index array with 'apples' (strconv.ParseInt: parsing "apples": invalid syntax)
+~ 
+max@student-node ▶ yq -i '.[-1] = "apple"' /home/max/playbooks/practice.yaml
+
+
+~ 
+max@student-node ▶ yq -i '. += ["apple"]' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '. += ["apple"]' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '.[0] |= {"name":"apple","color":"red","weight":"90g"} |
+       .[1] |= {"name":"orange","color":"orange","weight":"90g"} |
+       .[2] |= {"name":"mango","color":"yellow","weight":"150g"}' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '=[ "apple", "orange", "mango" ]' /home/max/playbooks/practice.yaml
+Error: '=' expects 2 args but there is 1
+
+~ 
+max@student-node ✗ yq -i '. = [
+  {"name": "apple", "color": "red", "weight": "100g"},
+  {"name": "orange", "color": "orange", "weight": "90g"},
+  {"name": "mango", "color": "yellow", "weight": "150g"}
+]' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '.employees = [.employee] | del(.employee) | .employees += [{"name": "jane", "gender": "female", "age": 30}]' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '.employees += [{"name": "sarah", "gender": "female", "age": 28}]' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '.employees[].address = {"city": "edison", "state": "new jersey", "country": "united states"} | .employees[].payslips = [{"month": "june", "amount": 1400}, {"month": "july", "amount": 2400}, {"month": "august", "amount": 3400}]' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ yq -i '.employee = {
+  "name": "john",
+  "gender": "male",
+  "age": 24,
+  "address": {
+    "city": "edison",
+    "state": "new jersey",
+    "country": "united states"
+  },
+  "payslips": [
+    {"month": "june", "amount": 1400},
+    {"month": "july", "amount": 2400},
+    {"month": "august", "amount": 3400}
+  ]
+}' /home/max/playbooks/practice.yaml
+
+~ 
+max@student-node ▶ cat /home/max/playbooks/practice.yaml
+employee:
+  name: john
+  gender: male
+  age: 24
+  address:
+    city: edison
+    state: new jersey
+    country: united states
+  payslips:
+    - month: june
+      amount: 1400
+    - month: july
+      amount: 2400
+    - month: august
+      amount: 3400
+employees: []
+
+~ 
+max@student-node ▶ 
