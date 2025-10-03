@@ -1,0 +1,194 @@
+~ 
+root@controlplane ▶ docker image ls
+REPOSITORY                          TAG       IMAGE ID       CREATED        SIZE
+mysql                               latest    245a6c909dc0   2 months ago   921MB
+alpine                              latest    9234e8fb04c4   2 months ago   8.31MB
+nginx                               latest    2cd1d97f893f   2 months ago   192MB
+ubuntu                              latest    65ae7a6f3544   2 months ago   78.1MB
+redis                               latest    0378d73bea8b   2 months ago   128MB
+nginx                               alpine    d6adbc7fd47e   3 months ago   52.4MB
+postgres                            latest    8663c6099632   3 months ago   438MB
+rotorocloud/webapp-mysql            latest    8f183a7f22c7   4 years ago    56.6MB
+rotorocloud/simple-webapp-rockets   latest    c8ce52347f19   4 years ago    52.6MB
+
+~ 
+root@controlplane ▶ docker pull nginx:latest
+latest: Pulling from library/nginx
+5c32499ab806: Pull complete 
+375a694db734: Pull complete 
+5f825f15e2e0: Pull complete 
+16d05858bb8d: Pull complete 
+08cfef42fd24: Pull complete 
+3cc5fdd1317a: Pull complete 
+4f4e50e20765: Pull complete 
+Digest: sha256:8adbdcb969e2676478ee2c7ad333956f0c8e0e4c5a7463f4611d7a2e7a7ff5dc
+Status: Downloaded newer image for nginx:latest
+docker.io/library/nginx:latest
+
+~ took 42s 
+root@controlplane ▶ docker images | grep nginx
+nginx                               latest        203ad09fc156   7 weeks ago    192MB
+nginx                               <none>        2cd1d97f893f   2 months ago   192MB
+nginx                               alpine        d6adbc7fd47e   3 months ago   52.4MB
+nginx                               1.19-alpine   a64a6e03b055   4 years ago    22.6MB
+
+~ 
+root@controlplane ▶ cd webapp-rockets
+
+~/webapp-rockets  🐽 docker-labs  🐍   
+root@controlplane ▶ cat Dockerfile
+FROM python:3.8
+
+RUN pip install flask
+
+COPY . /opt/
+
+EXPOSE 8080
+
+WORKDIR /opt
+
+ENTRYPOINT ["python3", "app.py"]
+
+~/webapp-rockets  🐽 docker-labs  🐍   
+root@controlplane ▶ cd ..
+
+~ 
+root@controlplane ▶ docker build -t webapp-rockets webapp-rockets
+[+] Building 310.6s (9/9) FINISHED                            docker:default
+ => [internal] load build definition from Dockerfile                    0.2s
+ => => transferring dockerfile: 151B                                    0.1s
+ => [internal] load metadata for docker.io/library/python:3.8           2.4s
+ => [internal] load .dockerignore                                       0.1s
+ => => transferring context: 2B                                         0.0s
+ => [1/4] FROM docker.io/library/python:3.8@sha256:d411270700143fa26  250.1s
+ => => resolve docker.io/library/python:3.8@sha256:d411270700143fa2683  0.1s
+ => => sha256:d411270700143fa2683cc8264d9fa5d3279fd3 10.35kB / 10.35kB  0.0s
+ => => sha256:7aa279fb41dad2962d3c915aa6f6615134baa412 2.32kB / 2.32kB  0.0s
+ => => sha256:3ea6eaad4f175bd42f39dae10098b1820ee52262 5.97kB / 5.97kB  0.0s
+ => => sha256:a47cff7f31e941e78bf63ca19f0811b675283e 24.05MB / 24.05MB  5.0s
+ => => sha256:cdd62bf39133c498a16f7a7b1b6555ba43d02b 49.56MB / 49.56MB  9.5s
+ => => sha256:a173f2aee8e962ea19db1e418ae84a0c9f714 64.39MB / 64.39MB  12.8s
+ => => sha256:01272fe8adbacc44afd2b92994b31c40a15 211.27MB / 211.27MB  33.1s
+ => => sha256:cddc73e4e6c704bfa2325e53c32ddb3553c8fc3 6.16MB / 6.16MB  13.7s
+ => => extracting sha256:cdd62bf39133c498a16f7a7b1b6555ba43d02b2511c5  41.5s
+ => => sha256:cc48f13b5f0f44b2e298de83a94a99fe7abdf 18.06MB / 18.06MB  23.1s
+ => => sha256:5a98c896c047f960c5fd29d44fa778899a68e7ebfb6 249B / 249B  20.4s
+ => => extracting sha256:a47cff7f31e941e78bf63ca19f0811b675283e2c00dd  12.1s
+ => => extracting sha256:a173f2aee8e962ea19db1e418ae84a0c9f71480b51f7  42.9s
+ => => extracting sha256:01272fe8adbacc44afd2b92994b31c40a151f4324ca  119.6s
+ => => extracting sha256:cddc73e4e6c704bfa2325e53c32ddb3553c8fc3a91dab  4.9s
+ => => extracting sha256:cc48f13b5f0f44b2e298de83a94a99fe7abdfb3335fe  12.8s
+ => => extracting sha256:5a98c896c047f960c5fd29d44fa778899a68e7ebfb6a6  0.0s
+ => [internal] load build context                                       0.8s
+ => => transferring context: 1.18MB                                     0.8s
+ => [2/4] RUN pip install flask                                        18.9s
+ => [3/4] COPY . /opt/                                                  0.1s 
+ => [4/4] WORKDIR /opt                                                  0.1s 
+ => exporting to image                                                 38.6s 
+ => => exporting layers                                                38.6s 
+ => => writing image sha256:321e7967220bcaa01735f10b7427c8576111ae0969  0.0s 
+ => => naming to docker.io/library/webapp-rockets                       0.0s 
+
+~ took 5m13s 
+root@controlplane ▶ docker images
+REPOSITORY                          TAG           IMAGE ID       CREATED              SIZE
+webapp-rockets                      latest        321e7967220b   About a minute ago   1.01GB
+nginx                               latest        203ad09fc156   7 weeks ago          192MB
+mysql                               latest        245a6c909dc0   2 months ago         921MB
+alpine                              latest        9234e8fb04c4   2 months ago         8.31MB
+nginx                               <none>        2cd1d97f893f   2 months ago         192MB
+ubuntu                              latest        65ae7a6f3544   2 months ago         78.1MB
+redis                               latest        0378d73bea8b   2 months ago         128MB
+nginx                               alpine        d6adbc7fd47e   3 months ago         52.4MB
+postgres                            latest        8663c6099632   3 months ago         438MB
+nginx                               1.19-alpine   a64a6e03b055   4 years ago          22.6MB
+rotorocloud/webapp-mysql            latest        8f183a7f22c7   4 years ago          56.6MB
+rotorocloud/simple-webapp-rockets   latest        c8ce52347f19   4 years ago          52.6MB
+
+~ 
+root@controlplane ▶ docker run -d -p 30082:8080 --name webapp webapp-rockets
+ec2551f2ff05f21a058e07170e737accd6cff284cad4ce2325e27f359d2c1e7a
+
+~ took 2s 
+root@controlplane ▶ docker ps
+CONTAINER ID   IMAGE            COMMAND            CREATED         STATUS         PORTS                                         NAMES
+ec2551f2ff05   webapp-rockets   "python3 app.py"   5 seconds ago   Up 2 seconds   0.0.0.0:30082->8080/tcp, :::30082->8080/tcp   webapp
+
+~ 
+root@controlplane ▶ cd webapp-rockets
+
+~/webapp-rockets  🐽 docker-labs  🐍   
+root@controlplane ▶ vi Dockerfile
+
+[1]+  Stopped                 vim Dockerfile
+
+~/webapp-rockets  🐽 docker-labs ✨ ‍1  🐍   took 27s 
+✦ root@controlplane ✗ vi Dockerfile
+
+~/webapp-rockets  🐽 docker-labs ✨ ‍1  🐍   took 8s 
+✦ root@controlplane ✗ docker ps
+CONTAINER ID   IMAGE            COMMAND            CREATED              STATUS              PORTS                                         NAMES
+ec2551f2ff05   webapp-rockets   "python3 app.py"   About a minute ago   Up About a minute   0.0.0.0:30082->8080/tcp, :::30082->8080/tcp   webapp
+
+~/webapp-rockets  🐽 docker-labs ✨ ‍1  🐍   
+✦ root@controlplane ▶ vi Dockerfile
+
+[2]+  Stopped                 vim Dockerfile
+
+~/webapp-rockets  🐽 docker-labs ✨ ‍2  🐍   took 27s 
+✦2 root@controlplane ✗ vi Dockerfile
+
+~/webapp-rockets  🐽 docker-labs 🔧 1 ✨ ‍2  🐍   took 1m8s 
+✦2 root@controlplane ▶ docker build -t webapp-rockets:lite .
+[+] Building 60.5s (5/8)                                      docker:default
+ => [internal] load build definition from Dockerfile                    0.1s
+ => => transferring dockerfile: 158B                                    0.0s
+ => [internal] load metadata for docker.io/library/python:3.8-alpine    2.1s
+ => [internal] load .dockerignore                                       0.0s
+ => => transferring context: 2B                                         0.0s
+ => [1/4] FROM docker.io/library/python:3.8-alpine@sha256:3d93b1f77ef  39.3s
+ => => resolve docker.io/library/python:3.8-alpine@sha256:3d93b1f77efc  0.0s
+ => => sha256:cd39247b02f92df84605637e0f1b7887434169ac 4.95kB / 4.95kB  0.0s
+ => => sha256:43c4264eed91be63b206e17d93e75256a6097070 3.62MB / 3.62MB  0.6s
+ => => sha256:3d93b1f77efce339aa77db726656872517b0d6 10.29kB / 10.29kB  0.0s
+[+] Building 97.3s (9/9) FINISHED                             docker:default
+ => [internal] load build definition from Dockerfile                    0.1s
+ => => transferring dockerfile: 158B                                    0.0s
+ => [internal] load metadata for docker.io/library/python:3.8-alpine    2.1s
+ => [internal] load .dockerignore                                       0.0s
+ => => transferring context: 2B                                         0.0s
+ => [1/4] FROM docker.io/library/python:3.8-alpine@sha256:3d93b1f77ef  39.3s
+ => => resolve docker.io/library/python:3.8-alpine@sha256:3d93b1f77efc  0.0s
+ => => sha256:cd39247b02f92df84605637e0f1b7887434169ac 4.95kB / 4.95kB  0.0s
+ => => sha256:43c4264eed91be63b206e17d93e75256a6097070 3.62MB / 3.62MB  0.6s
+ => => sha256:3d93b1f77efce339aa77db726656872517b0d6 10.29kB / 10.29kB  0.0s
+ => => sha256:9f956f4ecf00137962b8da05d2ced2181cf22e23 1.73kB / 1.73kB  0.0s
+ => => sha256:bbd039b2f2dc0cbe5a1fb925d1006dc58892 455.12kB / 455.12kB  1.0s
+ => => sha256:2fe9ed713579c200eb3576e25f4604247c6b5d 14.22MB / 14.22MB  2.6s
+ => => sha256:86e037ebf8b67184256b8126401150c6d34e6d9977b5 247B / 247B  1.1s
+ => => extracting sha256:43c4264eed91be63b206e17d93e75256a6097070ce643  2.7s
+ => => extracting sha256:bbd039b2f2dc0cbe5a1fb925d1006dc58892cd76b385a  2.3s
+ => => extracting sha256:2fe9ed713579c200eb3576e25f4604247c6b5d36482a5  9.3s
+ => => extracting sha256:86e037ebf8b67184256b8126401150c6d34e6d9977b5f  0.0s
+ => [internal] load build context                                       0.2s
+ => => transferring context: 26.86kB                                    0.1s
+ => [2/4] RUN pip install flask                                        43.4s
+ => [3/4] COPY . /opt/                                                  0.1s 
+ => [4/4] WORKDIR /opt                                                  0.2s 
+ => exporting to image                                                 11.1s 
+ => => exporting layers                                                11.0s 
+ => => writing image sha256:fd95b589fd7f6f0811639d1a2d736c65ecb8a9a0c5  0.0s 
+ => => naming to docker.io/library/webapp-rockets:lite                  0.0s 
+
+~/webapp-rockets  🐽 docker-labs 🔧 1 ✨ ‍2  🐍   took 1m39s 
+✦2 root@controlplane ▶ docker images webapp-rockets
+REPOSITORY       TAG       IMAGE ID       CREATED          SIZE
+webapp-rockets   lite      fd95b589fd7f   15 seconds ago   60MB
+webapp-rockets   latest    321e7967220b   7 minutes ago    1.01GB
+
+~/webapp-rockets  🐽 docker-labs 🔧 1 ✨ ‍2  🐍   
+✦2 root@controlplane ▶ docker run -d -p 30083:8080 --name webapp-lite webapp-rockets:lite
+f7ed1614d6e64b5f4ef39718d735e2839bf4c84b12aae7451d5abae1e1b3aa38
+
+~/webapp-rockets  🐽 docker-labs 🔧 1 ✨ ‍2  🐍   took 2s 
+✦2 root@controlplane ▶ 
