@@ -1,0 +1,338 @@
+~ 
+root@controlplane ▶ docker ps
+CONTAINER ID   IMAGE                               COMMAND            CREATED          STATUS          PORTS      NAMES
+46b78565135f   rotorocloud/simple-webapp-rockets   "python3 app.py"   47 seconds ago   Up 45 seconds   8080/tcp   admiring_ritchie
+
+~ 
+root@controlplane ▶ gocker id
+bash: gocker: command not found
+
+~ 
+root@controlplane ✗ docker id
+docker: 'id' is not a docker command.
+See 'docker --help'
+
+~ 
+root@controlplane ✗ docker exec 46b78565135f printenv
+PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+HOSTNAME=46b78565135f
+ROCKET_SIZE=average
+LANG=C.UTF-8
+GPG_KEY=0D96DF4D4110E5C43FBFB17F2D347EA6AA65421D
+PYTHON_VERSION=3.6.12
+PYTHON_PIP_VERSION=20.2.4
+PYTHON_GET_PIP_URL=https://github.com/pypa/get-pip/raw/fa7dc83944936bf09a0e4cb5d5ec852c0d256599/get-pip.py
+PYTHON_GET_PIP_SHA256=6e0bb0a2c2533361d7f297ed547237caf1b7507f197835974c0dd7eba998c53c
+HOME=/root
+
+~ 
+root@controlplane ▶ docker run -d \
+  --name rocket-app \
+  -e ROCKET_SIZE=big \
+  -p 30888:8080 \
+  rotorocloud/simple-webapp-rockets
+2525ac58de635dee0a68edeaf1bb1094987bb453bae652b2fe87abf44a95fab9
+
+~ took 4s 
+root@controlplane ▶ docker run -d \
+  --name mysql-db \
+  -e MYSQL_ROOT_PASSWORD=db_pass123 \
+  -p 3306:3306 \
+  mysql
+e51ca9094b8aae0124c78b0c360333dc18ca45212b2f594b80cc952259e45802
+
+~ 
+root@controlplane ▶ docker ps
+CONTAINER ID   IMAGE                               COMMAND                  CREATED          STATUS          PORTS                                                  NAMES
+e51ca9094b8a   mysql                               "docker-entrypoint.s…"   36 seconds ago   Up 34 seconds   0.0.0.0:3306->3306/tcp, :::3306->3306/tcp, 33060/tcp   mysql-db
+2525ac58de63   rotorocloud/simple-webapp-rockets   "python3 app.py"         2 minutes ago    Up 2 minutes    0.0.0.0:30888->8080/tcp, :::30888->8080/tcp            rocket-app
+46b78565135f   rotorocloud/simple-webapp-rockets   "python3 app.py"         6 minutes ago    Up 6 minutes    8080/tcp                                               admiring_ritchie
+
+~ 
+root@controlplane ▶ docker exec mysql-db mysql -u root -p"db_pass123" -e "SHOW DATABASES;"
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 2002 (HY000): Can't connect to local MySQL server through socket '/var/run/mysqld/mysqld.sock' (2)
+
+~ 
+root@controlplane ✗ docker exec mysql-db mysql -u root -p"db_pass123" -e "SHOW DATABASES;"
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Database
+information_schema
+mysql
+performance_schema
+sys
+
+~ 
+root@controlplane ▶ docker exec mysql-db mysql -u root -p"db_pass123" -e "SELECT VERSION();"
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: YES)
+
+~ 
+root@controlplane ✗ b mysql -u root -p"db_pass123" -e "SELECT VERSION();"
+bash: b: command not found
+
+~ 
+root@controlplane ✗ docker exec mysql-db printenv MYSQL_ROOT_PASSWORD
+db_pass123
+
+~ 
+root@controlplane ▶ docker inspect mysql-db
+[
+    {
+        "Id": "e51ca9094b8aae0124c78b0c360333dc18ca45212b2f594b80cc952259e45802",
+        "Created": "2025-10-03T09:26:29.283858127Z",
+        "Path": "docker-entrypoint.sh",
+        "Args": [
+            "mysqld"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 1225,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2025-10-03T09:26:30.681653652Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:245a6c909dc00c041c6b32045a9d0e42d063f1d6130f5599113d73d69f9154c4",
+        "ResolvConfPath": "/var/lib/docker/containers/e51ca9094b8aae0124c78b0c360333dc18ca45212b2f594b80cc952259e45802/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/e51ca9094b8aae0124c78b0c360333dc18ca45212b2f594b80cc952259e45802/hostname",
+        "HostsPath": "/var/lib/docker/containers/e51ca9094b8aae0124c78b0c360333dc18ca45212b2f594b80cc952259e45802/hosts",
+        "LogPath": "/var/lib/docker/containers/e51ca9094b8aae0124c78b0c360333dc18ca45212b2f594b80cc952259e45802/e51ca9094b8aae0124c78b0c360333dc18ca45212b2f594b80cc952259e45802-json.log",
+        "Name": "/mysql-db",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "3306/tcp": [
+                    {
+                        "HostIp": "",
+                        "HostPort": "3306"
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                38,
+                70
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "LowerDir": "/var/lib/docker/overlay2/3053495e706a30f3830f69a3969064979652a7051078cd8c7729e65d3d5f19d6-init/diff:/var/lib/docker/overlay2/ac7cedad49e48edc76b5a534aa5e77b8cd6ab525cb6721603a66c492add4fee2/diff:/var/lib/docker/overlay2/a46765342c2c79e1f589eb9e574bde2dcbd37108013a33193c3a9b82726ffc8a/diff:/var/lib/docker/overlay2/c35888859b4216f8b4531fe326e7b17f0761878c2c4b96d9cd683861641cf84f/diff:/var/lib/docker/overlay2/61f6703ea617ce105510d51eaaf492568a5ff2a70f17a3d2a1b2f9f3274a4a65/diff:/var/lib/docker/overlay2/45665b24f5c5b4a913bd9ac683e28a5f90029737bc2850e743a32196bcab1fa2/diff:/var/lib/docker/overlay2/e0f126ae535da1eb2418acb120beae36628e01a203b5fde9b1c4083206790c79/diff:/var/lib/docker/overlay2/aeae4e21cee5475640863b7ce3279136dcd6365f274068b857a8a7b4a9020195/diff:/var/lib/docker/overlay2/97566137d89e76990a1c71135ccfce26e0f13bc44df069eff2be7891fdc44987/diff:/var/lib/docker/overlay2/8339cc18edec93f1a92ba182f083c7870565958517bd49ec865f7ef45f645995/diff:/var/lib/docker/overlay2/5437a35597a9746684b09bafe5ab9638cc8da8daa968e0e7e20db276f29fc2c2/diff",
+                "MergedDir": "/var/lib/docker/overlay2/3053495e706a30f3830f69a3969064979652a7051078cd8c7729e65d3d5f19d6/merged",
+                "UpperDir": "/var/lib/docker/overlay2/3053495e706a30f3830f69a3969064979652a7051078cd8c7729e65d3d5f19d6/diff",
+                "WorkDir": "/var/lib/docker/overlay2/3053495e706a30f3830f69a3969064979652a7051078cd8c7729e65d3d5f19d6/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "fda4cbd7295388416ac0aa1574a938212914355d5bf438eb8b393d69a3c16135",
+                "Source": "/var/lib/docker/volumes/fda4cbd7295388416ac0aa1574a938212914355d5bf438eb8b393d69a3c16135/_data",
+                "Destination": "/var/lib/mysql",
+                "Driver": "local",
+                "Mode": "",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "e51ca9094b8a",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "3306/tcp": {},
+                "33060/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "MYSQL_ROOT_PASSWORD=db_pass123",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "GOSU_VERSION=1.17",
+                "MYSQL_MAJOR=innovation",
+                "MYSQL_VERSION=9.4.0-1.el9",
+                "MYSQL_SHELL_VERSION=9.4.0-1.el9"
+            ],
+            "Cmd": [
+                "mysqld"
+            ],
+            "Image": "mysql",
+            "Volumes": {
+                "/var/lib/mysql": {}
+            },
+            "WorkingDir": "/",
+            "Entrypoint": [
+                "docker-entrypoint.sh"
+            ],
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "ad98fb195437654d66c98706aa855ad0eacffedabe6836c307f42b21a9b6f037",
+            "SandboxKey": "/var/run/docker/netns/ad98fb195437",
+            "Ports": {
+                "3306/tcp": [
+                    {
+                        "HostIp": "0.0.0.0",
+                        "HostPort": "3306"
+                    },
+                    {
+                        "HostIp": "::",
+                        "HostPort": "3306"
+                    }
+                ],
+                "33060/tcp": null
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "8746e24013c8063c38c06c7e4483d5ecec7ccf4432db2a51c23f244294355f32",
+            "Gateway": "172.12.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.12.0.4",
+            "IPPrefixLen": 24,
+            "IPv6Gateway": "",
+            "MacAddress": "02:42:ac:0c:00:04",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "02:42:ac:0c:00:04",
+                    "NetworkID": "5e7e91a0684d734aa49c68b3a19aca3044084870118af16cfef2d538ce152c2d",
+                    "EndpointID": "8746e24013c8063c38c06c7e4483d5ecec7ccf4432db2a51c23f244294355f32",
+                    "Gateway": "172.12.0.1",
+                    "IPAddress": "172.12.0.4",
+                    "IPPrefixLen": 24,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DriverOpts": null,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+~ 
+root@controlplane ▶ docker inspect mysql-db --format '{{range .Config.Env}}{{println .}}{{end}}' | grep MYSQL_ROOT_PASSWORD
+MYSQL_ROOT_PASSWORD=db_pass123
+
+~ 
+root@controlplane ▶ docker exec mysql-db mysql -u root -p"db_newpass123" -e "SHOW DATABASES;"
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Database
+ROTORO
+WAS_HERE
+information_schema
+mysql
+performance_schema
+sys
+
+~ 
+root@controlplane ▶ 
