@@ -1,0 +1,161 @@
+
+~ 
+root@controlplane ▶ docker run -d --name redis redis
+065e185fcc030822b45d4a40f61f433fa75798dbd16e867f6826607151ff31d2
+
+~ took 2s 
+root@controlplane ▶ docker run -d --name rocketcounter --link redis:redis -p 8085:5000 rotorocloud/rocket-counter
+Unable to find image 'rotorocloud/rocket-counter:latest' locally
+latest: Pulling from rotorocloud/rocket-counter
+4abcf2066143: Pull complete 
+dca80dc46cec: Pull complete 
+fe9e15b6315c: Pull complete 
+a8fd6f3f484f: Pull complete 
+4fc96b5c1ba4: Pull complete 
+a8f1f95eda49: Pull complete 
+2e337da81dbc: Pull complete 
+a3edec420810: Pull complete 
+b9e022a6e48e: Pull complete 
+Digest: sha256:a5abd9b415bf7ca75b1f40f943d065a361696fdec3cfc3ab32fc7e5646b0c45a
+Status: Downloaded newer image for rotorocloud/rocket-counter:latest
+c7a46f93fa0804eb0ad417f025d3059a7fc65257ed18cf1f47cc8a516f09bb7a
+
+~ took 1m5s 
+root@controlplane ▶ docker stop redis rocketcounter
+redis
+rocketcounter
+
+~ took 11s 
+root@controlplane ▶ docker rm redis rocketcounter
+redis
+rocketcounter
+
+~ 
+root@controlplane ▶ mkdir -p /root/rocketcounter
+
+~ 
+root@controlplane ▶ cat > /root/rocketcounter/docker-compose.yml << 'EOF'
+version: '3.8'
+
+services:
+  redis:
+    image: redis
+
+  rocketcounter:
+    image: rotorocloud/rocket-counter
+    ports:
+      - "8085:5000"
+    depends_on:
+      - redis
+EOF
+
+~ 
+root@controlplane ▶ cd /root/rocketcounter
+docker-compose up -d
+WARN[0000] /root/rocketcounter/docker-compose.yml: `version` is obsolete 
+[+] Running 3/3
+ ✔ Network rocketcounter_default            Created      0.5s 
+ ✔ Container rocketcounter-redis-1          Started      3.0s 
+ ✔ Container rocketcounter-rocketcounter-1  Started      5.2s 
+
+~/rocketcounter took 6s 
+root@controlplane ▶ docker-compose ps
+WARN[0000] /root/rocketcounter/docker-compose.yml: `version` is obsolete 
+NAME                            IMAGE                        COMMAND                  SERVICE         CREATED          STATUS         PORTS
+rocketcounter-redis-1           redis                        "docker-entrypoint.s…"   redis           12 seconds ago   Up 9 seconds   6379/tcp
+rocketcounter-rocketcounter-1   rotorocloud/rocket-counter   "flask run"              rocketcounter   12 seconds ago   Up 6 seconds   0.0.0.0:8085->5000/tcp, :::8085->5000/tcp
+
+~/rocketcounter 
+root@controlplane ▶ curl http://localhost:8085
+<html>
+  <head>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+  </head>
+   <body>
+     <button style="width: 50%; height: 15%; font-size:200%;" type='button' id ='retrieve'>GET A ROCKET!</button>
+     <h1 id="mycnt"></h1>
+     <img src="" id="myimg" />
+   </body>
+  <script>
+    $(document).ready(function() {
+       $('#retrieve').click(function(){
+           $.ajax({
+           url: "/getimage",
+           type: "GET",
+           success: function(response) {
+               data = JSON.parse(response);
+               $("#myimg").attr('src', '/static/' + data.image);
+               $("#mycnt").html("Это ракета #" + data.count);
+          },
+          error: function(xhr) {
+            //Do Something to handle error
+         }
+         });
+       });
+    });
+  </script>
+</html>
+~/rocketcounter 
+root@controlplane ▶ cd /root/rocketcounter
+
+~/rocketcounter 
+root@controlplane ▶ docker-compose ps
+WARN[0000] /root/rocketcounter/docker-compose.yml: `version` is obsolete 
+NAME                    IMAGE     COMMAND                  SERVICE   CREATED              STATUS              PORTS
+rocketcounter-redis-1   redis     "docker-entrypoint.s…"   redis     About a minute ago   Up About a minute   6379/tcp
+
+~/rocketcounter 
+root@controlplane ▶ docker ps
+CONTAINER ID   IMAGE     COMMAND                  CREATED              STATUS              PORTS      NAMES
+f1f974d259cb   redis     "docker-entrypoint.s…"   About a minute ago   Up About a minute   6379/tcp   rocketcounter-redis-1
+
+~/rocketcounter 
+root@controlplane ▶ docker-compose down
+WARN[0000] /root/rocketcounter/docker-compose.yml: `version` is obsolete 
+[+] Running 3/3
+ ✔ Container rocketcounter-redis-1          Removed      0.8s 
+ ✔ Container rocketcounter-rocketcounter-1  Removed      0.1s 
+ ✔ Network rocketcounter_default            Removed      0.4s 
+
+~/rocketcounter 
+root@controlplane ▶ docker-compose up -d
+WARN[0000] /root/rocketcounter/docker-compose.yml: `version` is obsolete 
+[+] Running 3/3
+ ✔ Network rocketcounter_default            Created      0.4s 
+ ✔ Container rocketcounter-rocketcounter-1  Started      4.2s 
+ ✔ Container rocketcounter-redis-1          Started      3.4s 
+
+~/rocketcounter took 5s 
+root@controlplane ▶ docker-compose ps
+WARN[0000] /root/rocketcounter/docker-compose.yml: `version` is obsolete 
+NAME                            IMAGE                        COMMAND                  SERVICE         CREATED         STATUS         PORTS
+rocketcounter-redis-1           redis                        "docker-entrypoint.s…"   redis           7 seconds ago   Up 3 seconds   6379/tcp
+rocketcounter-rocketcounter-1   rotorocloud/rocket-counter   "flask run"              rocketcounter   7 seconds ago   Up 2 seconds   0.0.0.0:8085->5000/tcp, :::8085->5000/tcp
+
+~/rocketcounter 
+root@controlplane ▶ docker-compose up -d --scale rocketcounter=2
+WARN[0000] /root/rocketcounter/docker-compose.yml: `version` is obsolete 
+[+] Running 3/3
+ ✔ Container rocketcounter-rocketcounter-1  Running      0.0s 
+ ✔ Container rocketcounter-redis-1          Running      0.0s 
+ ✔ Container rocketcounter-rocketcounter-2  Started      9.8s 
+
+~/rocketcounter took 10s 
+root@controlplane ▶ cd /root/rocketcounter
+
+~/rocketcounter 
+root@controlplane ▶ docker-compose down -v
+WARN[0000] /root/rocketcounter/docker-compose.yml: `version` is obsolete 
+[+] Running 4/4
+ ✔ Container rocketcounter-redis-1          Removed      1.0s 
+ ✔ Container rocketcounter-rocketcounter-2  Removed     12.1s 
+ ✔ Container rocketcounter-rocketcounter-1  Removed     12.0s 
+ ✔ Network rocketcounter_default            Removed      0.3s 
+
+~/rocketcounter took 12s 
+root@controlplane ▶ docker-compose ps
+WARN[0000] /root/rocketcounter/docker-compose.yml: `version` is obsolete 
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+~/rocketcounter 
+root@controlplane ▶ 
