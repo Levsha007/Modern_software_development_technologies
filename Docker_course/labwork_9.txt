@@ -1,0 +1,375 @@
+
+~ 
+root@controlplane ▶ docker network ls
+NETWORK ID     NAME      DRIVER    SCOPE
+3dcf41099f2d   bridge    bridge    local
+e4200b3afa5c   host      host      local
+a9f06edc6f67   none      null      local
+
+~ 
+root@controlplane ▶ docker inspect alpine-1 | grep '"Networks"'
+            "Networks": {
+
+~ 
+root@controlplane ▶ docker inspect alpine-1
+[
+    {
+        "Id": "2a631b9366c4c7e68fb279303b4b2d05e9abbe59b4a996c8f5dd3ed99c390a54",
+        "Created": "2025-10-05T22:12:07.948463646Z",
+        "Path": "sleep",
+        "Args": [
+            "1d"
+        ],
+        "State": {
+            "Status": "created",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "0001-01-01T00:00:00Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:9234e8fb04c47cfe0f49931e4ac7eb76fa904e33b7f8576aec0501c085f02516",
+        "ResolvConfPath": "",
+        "HostnamePath": "",
+        "HostsPath": "",
+        "LogPath": "",
+        "Name": "/alpine-1",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "host",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": false,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "LowerDir": "/var/lib/docker/overlay2/e55e31fe68582665df9ca2d0777ff070cec74518338c7c94524b49c0dd90c116-init/diff:/var/lib/docker/overlay2/11a98fb56627a6a92cae6c8f34bf97a4d10b6eca25564adf8235fd40d13ed5ee/diff",
+                "MergedDir": "/var/lib/docker/overlay2/e55e31fe68582665df9ca2d0777ff070cec74518338c7c94524b49c0dd90c116/merged",
+                "UpperDir": "/var/lib/docker/overlay2/e55e31fe68582665df9ca2d0777ff070cec74518338c7c94524b49c0dd90c116/diff",
+                "WorkDir": "/var/lib/docker/overlay2/e55e31fe68582665df9ca2d0777ff070cec74518338c7c94524b49c0dd90c116/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [],
+        "Config": {
+            "Hostname": "controlplane",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            ],
+            "Cmd": [
+                "sleep",
+                "1d"
+            ],
+            "Image": "alpine",
+            "Volumes": null,
+            "WorkingDir": "/",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "",
+            "SandboxKey": "",
+            "Ports": {},
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "MacAddress": "",
+            "Networks": {
+                "host": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "",
+                    "NetworkID": "",
+                    "EndpointID": "",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DriverOpts": null,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+~ 
+root@controlplane ▶ docker run -d --name alpine-2 --network none alpine tail -f /dev/null
+5ce0101d828201e23701131fa1af8faf8cefe990406806eadaef634432ca413c
+
+~ took 2s 
+root@controlplane ▶ docker exec alpine-2 ip addr show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+
+~ 
+root@controlplane ▶ docker network inspect bridge
+[
+    {
+        "Name": "bridge",
+        "Id": "3dcf41099f2d46e2ffbaf5dff91d0097e3a39a6e4d345d28f104246868cc13cf",
+        "Created": "2025-10-05T20:28:04.37615778Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.12.0.0/24",
+                    "Gateway": "172.12.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Containers": {},
+        "Options": {
+            "com.docker.network.bridge.default_bridge": "true",
+            "com.docker.network.bridge.enable_icc": "true",
+            "com.docker.network.bridge.enable_ip_masquerade": "true",
+            "com.docker.network.bridge.host_binding_ipv4": "0.0.0.0",
+            "com.docker.network.bridge.name": "docker0",
+            "com.docker.network.driver.mtu": "1500"
+        },
+        "Labels": {}
+    }
+]
+
+~ 
+root@controlplane ▶ docker network create --driver bridge --subnet 172.22.0.0/24 --gateway 172.22.0.1 wp-mysql-network82dd5d0065b23d4c9edb588c4ff5886fe25303911dc944c10bedb162496523a7
+
+~ 
+root@controlplane ▶ docker run -d --name mysql-db --network wp-mysql-network -e MYSQL_ROOT_PASSWORD=db_pass123 mysql
+5a598998199301a5482b666917881fee5d7bb7bfd786ea8192a6384edf4a92b9
+
+~ took 2s 
+root@controlplane ▶ # Останавливаем и удаляем существующие контейнеры
+docker stop webapp 2>/dev/null || true
+docker rm webapp 2>/dev/null || true
+
+# Проверяем и пересоздаем mysql-db если нужно
+if docker ps -a | grep -q mysql-db; then
+    echo "Контейнер mysql-db уже существует"
+    docker start mysql-db
+    # Подключаем к сети если не подключен
+    docker network connect wp-mysql-network mysql-db 2>/dev/null || echo "Уже в сети"
+else
+    echo "Создаем новый контейнер mysql-db"
+    docker run -d \
+      --name mysql-db \
+      --network wp-mysql-network \
+      -e MYSQL_ROOT_PASSWORD=db_pass123 \
+      -e MYSQL_DATABASE=webapp \
+      mysql:8.0
+fi
+
+# Запускаем веб-приложение
+docker run -d \
+  --name webapp \
+  --network wp-mysql-network \
+  -p 30080:80 \
+  -e DB_Host=mysql-db \
+  -e DB_Password=db_pass123 \
+  rotorocloud/webapp-mysql
+Контейнер mysql-db уже существует
+mysql-db
+Уже в сети
+affc42ca00a19d1dfd4350e4ea606ee3088cf1d84d416e7215a0bc5a61bd6287
+
+~ took 6s 
+root@controlplane ▶ w
+bash: w: command not found
+
+~ 
+root@controlplane ✗ # Статус контейнеров
+docker ps
+
+# Подключение к сети
+docker network inspect wp-mysql-network
+
+# Доступность приложения
+curl http://localhost:30080 || echo "Проверьте в браузере: http://localhost:30080"
+CONTAINER ID   IMAGE                      COMMAND                  CREATED              STATUS              PORTS                                               NAMES
+affc42ca00a1   rotorocloud/webapp-mysql   "/bin/sh -c 'python …"   13 seconds ago       Up 9 seconds        8080/tcp, 0.0.0.0:30080->80/tcp, :::30080->80/tcp   webapp
+5a5989981993   mysql                      "docker-entrypoint.s…"   30 seconds ago       Up 28 seconds       3306/tcp, 33060/tcp                                 mysql-db
+5ce0101d8282   alpine                     "tail -f /dev/null"      About a minute ago   Up About a minute                                                       alpine-2
+[
+    {
+        "Name": "wp-mysql-network",
+        "Id": "82dd5d0065b23d4c9edb588c4ff5886fe25303911dc944c10bedb162496523a7",
+        "Created": "2025-10-05T22:13:06.750068896Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": {},
+            "Config": [
+                {
+                    "Subnet": "172.22.0.0/24",
+                    "Gateway": "172.22.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Containers": {
+            "5a598998199301a5482b666917881fee5d7bb7bfd786ea8192a6384edf4a92b9": {
+                "Name": "mysql-db",
+                "EndpointID": "6863df926628ecabecdd0ed7c5f4def92e9be9b61b0cc7cc71e15df53d7adce7",
+                "MacAddress": "02:42:ac:16:00:02",
+                "IPv4Address": "172.22.0.2/24",
+                "IPv6Address": ""
+            },
+            "affc42ca00a19d1dfd4350e4ea606ee3088cf1d84d416e7215a0bc5a61bd6287": {
+                "Name": "webapp",
+                "EndpointID": "bb8b57dd64722ece73f3975e5e8ed9a483d591c7ed23940ae497ca4b0c3e79e7",
+                "MacAddress": "02:42:ac:16:00:03",
+                "IPv4Address": "172.22.0.3/24",
+                "IPv6Address": ""
+            }
+        },
+        "Options": {},
+        "Labels": {}
+    }
+]
+curl: (56) Recv failure: Connection reset by peer
+Проверьте в браузере: http://localhost:30080
+
+~ 
+root@controlplane ▶ 
