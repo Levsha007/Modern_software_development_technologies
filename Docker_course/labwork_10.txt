@@ -1,0 +1,258 @@
+
+~ 
+root@controlplane ▶ docker run -d --name my-registry -p 5000:5000 --restart always registry:2
+Unable to find image 'registry:2' locally
+2: Pulling from library/registry
+44cf07d57ee4: Pull complete 
+bbbdd6c6894b: Pull complete 
+8e82f80af0de: Pull complete 
+3493bf46cdec: Pull complete 
+6d464ea18732: Pull complete 
+Digest: sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+Status: Downloaded newer image for registry:2
+5ca152c8be0ff1562069fb934a3eb8d2cbedb78e692ee6cc268e6201dd6cd9fb
+
+~ took 11s 
+root@controlplane ▶ docker pull nginx:latest
+docker pull httpd:latest
+latest: Pulling from library/nginx
+5c32499ab806: Pull complete 
+375a694db734: Pull complete 
+5f825f15e2e0: Pull complete 
+16d05858bb8d: Pull complete 
+08cfef42fd24: Pull complete 
+3cc5fdd1317a: Pull complete 
+4f4e50e20765: Pull complete 
+Digest: sha256:8adbdcb969e2676478ee2c7ad333956f0c8e0e4c5a7463f4611d7a2e7a7ff5dc
+Status: Downloaded newer image for nginx:latest
+docker.io/library/nginx:latest
+latest: Pulling from library/httpd
+8c7716127147: Pull complete 
+af3b83c443ec: Pull complete 
+4f4fb700ef54: Pull complete 
+6c19a85825c3: Pull complete 
+12844f4198f6: Pull complete 
+fbb3c2cad9f8: Pull complete 
+Digest: sha256:ca375ab8ef2cb8bede6b1bb97a943cce7f0a304d5459c05235b47bc2dccb98cd
+Status: Downloaded newer image for httpd:latest
+docker.io/library/httpd:latest
+
+~ took 1m22s 
+root@controlplane ▶ docker tag nginx:latest localhost:5000/nginx:latest
+docker tag httpd:latest localhost:5000/httpd:latest
+
+~ 
+root@controlplane ▶ docker push localhost:5000/nginx:latest
+docker push localhost:5000/httpd:latest
+The push refers to repository [localhost:5000/nginx]
+131c1c486b17: Pushed 
+4e8d3453aa66: Pushed 
+cd35d865f504: Pushed 
+fe540ea49339: Pushed 
+1acc971d8a3d: Pushed 
+c9314274c8ae: Pushed 
+aca836066730: Pushed 
+latest: digest: sha256:e6bfcf89913b1bd5712280b08c18adfe43f7976816060be61d98e9f08465c08d size: 1778
+The push refers to repository [localhost:5000/httpd]
+d454a00187b1: Pushed 
+0e34cd3adc60: Pushed 
+d7664d7d8c3f: Pushed 
+5f70bf18a086: Pushed 
+7efe7270f90c: Pushed 
+1d46119d249f: Pushed 
+latest: digest: sha256:5b81c69bf03ca93033113c769559b902e06fafceecfbf7ed73e21fe4aa106c29 size: 1572
+
+~ took 2m21s 
+root@controlplane ▶ curl -X GET http://localhost:5000/v2/_catalog
+{"repositories":["httpd","nginx"]}
+
+~ 
+root@controlplane ▶ docker ps
+CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS         PORTS                                       NAMES
+5ca152c8be0f   registry:2   "/entrypoint.sh /etc…"   6 minutes ago   Up 6 minutes   0.0.0.0:5000->5000/tcp, :::5000->5000/tcp   my-registry
+
+~ 
+root@controlplane ▶ docker stop <container_id_or_name>
+bash: syntax error near unexpected token `newline'
+
+~ 
+root@controlplane ✗ docker image prune -a
+WARNING! This will remove all images without at least one container associated to them.
+Are you sure you want to continue? [y/N] y
+YDeleted Images:
+untagged: nginx:latest
+untagged: nginx@sha256:8adbdcb969e2676478ee2c7ad333956f0c8e0e4c5a7463f4611d7a2e7a7ff5dc
+untagged: localhost:5000/nginx:latest
+untagged: localhost:5000/nginx@sha256:e6bfcf89913b1bd5712280b08c18adfe43f7976816060be61d98e9f08465c08d
+deleted: sha256:203ad09fc1566a329c1d2af8d1f219b28fd2c00b69e743bd572b7f662365432d
+deleted: sha256:a2d93a3b0194dbe86680b99ab30f521a9fa4de8843ee27213b23123d0dbae7ea
+deleted: sha256:b426570453c6490acac1f45f4032cf2dc658af43febbf00b6654b8abf17d38bd
+deleted: sha256:047437fbe863fe3b59732b312a0df38c9311e9dc6f1568a80bae116435d565f4
+deleted: sha256:7a5c11f06fbf611367e3c8240a2958d3a5f890622ec5e0593d9551f82c107d47
+deleted: sha256:b919da8edb70f9ddaead6c98269ba072038f78e5af1f5e337024e3c5a173c1cf
+deleted: sha256:7cad966cf84607ab3fccd44b932d8801e4008ea9e585e7c575407e65e451af19
+deleted: sha256:aca83606673032726b42f8e1396ceb979c32bfb26b602732baf699053e46b33e
+untagged: httpd:latest
+untagged: httpd@sha256:ca375ab8ef2cb8bede6b1bb97a943cce7f0a304d5459c05235b47bc2dccb98cd
+untagged: localhost:5000/httpd:latest
+untagged: localhost:5000/httpd@sha256:5b81c69bf03ca93033113c769559b902e06fafceecfbf7ed73e21fe4aa106c29
+deleted: sha256:2416cb32cb59e9ac3de2bf99ab60a1e2f889917bb8687af48e3781ae2af41776
+deleted: sha256:92d6c914a43e624ee688d2b180bb604687303f3b13e3507d6cf37338ee83dd29
+deleted: sha256:2bcce23bf430a32789ac364acc1c7e0f55ce1541f0b4d067a464147b1d7f7ea8
+deleted: sha256:a43fbc38bfb95e0bde834c28edffc68fa641e868bbe3366c849d2b9b223b5d85
+deleted: sha256:7f005b876be7a1f29f87cbd639be9c72415d4acba5090b3a801f2239766797a2
+deleted: sha256:61347002cc5c5240d20d217c2bab4b2972d820b1cb8593f81b789b29e677b84c
+deleted: sha256:1d46119d249f7719e1820e24a311aa7c453f166f714969cffe89504678eaa447
+untagged: mysql:latest
+untagged: mysql@sha256:2426e028f770e7e87aaaddb1f3cef472679279c1a2d94547e7a6acc4f111f8f0
+deleted: sha256:245a6c909dc00c041c6b32045a9d0e42d063f1d6130f5599113d73d69f9154c4
+deleted: sha256:bf25d691ca75548658c3c2afe60cad803bc7b01de891d62c93b073c49d2da3d8
+deleted: sha256:5b7e39b01436fd9403852b610b3b22a3ec45a3404c71184c29ee0e7391339c92
+deleted: sha256:fca0cb5ed84392864bed182218f3ab1d78297a8faeb975ea4f6142580de5f4f7
+deleted: sha256:832361cd7e44fdfef72ca4524ebfeac9cf83f673a719b83e24adc6d67e956187
+deleted: sha256:e74400d08b3d9d6bb7d8a2659cf1c8e29787f6f24f2725e4096aa1dd21411b4c
+deleted: sha256:5f247460e4ae49162e50fdb38a8c7caa35edc841e97003ae7ee11f56795277eb
+deleted: sha256:06f14f014c05500f7c4713b30d554d18a358cc1d52ccabaf7f092107d35de447
+deleted: sha256:3145a4dfb80191fa32a3cc9a4bd429c413ce55fe42b5db5f1cb1f870d7c0e30c
+deleted: sha256:87424eb24b9c901ca4fb65d71d2182d97df37b23ab7c04d525c06a5dd85faf55
+deleted: sha256:1ab2dc8eb50e59adc061cafaafd3fe321110c29b501089540e1a5bdcbebcdcbe
+untagged: rotorocloud/simple-webapp-rockets:latest
+untagged: rotorocloud/simple-webapp-rockets@sha256:e177cca3a70f1a5b1f2ebe40e8fa0fa3a5eae44aa2498acf037897f1ec1d5843
+deleted: sha256:c8ce52347f195f41fba12d230fbf8af1b9612dfc1aaa38a3e6148f779d4eb8f3
+deleted: sha256:052351475a70ff0d118737015d5b3eba5289d93f9ec8d8fc76b74fb26b28eae7
+deleted: sha256:cc1c34c38f1531bb90579032e37efc283f70f1a11c6fa6236deeed388421b0c4
+untagged: ubuntu:latest
+untagged: ubuntu@sha256:a08e551cb33850e4740772b38217fc1796a66da2506d312abe51acda354ff061
+deleted: sha256:65ae7a6f3544bd2d2b6d19b13bfc64752d776bc92c510f874188bfd404d205a3
+deleted: sha256:107cbdaeec042e6154640c94972c638f4e2fee795902b149e8ce9acbd03d59d7
+untagged: redis:latest
+untagged: redis@sha256:f957ce918b51f3ac10414244bedd0043c47db44a819f98b9902af1bd9d0afcea
+deleted: sha256:0378d73bea8bd76b6c29a03b1824042f23a097e44b5bc0fbb934ff4a7dff4b5d
+deleted: sha256:4f7c09da0d8d9e47fbc2b99072fcafa187134efa903805eca353e9154e6c959c
+deleted: sha256:d9ede59b5edce27ab1281b050b8613082845d48fc149a9d856b093bec63ffa39
+deleted: sha256:bdd1e111aca3f4499cfe884e01c8b496c34a166599a8259ed45eb27b4193f16c
+deleted: sha256:3f504ea7423d74074b1a823370112b53558058181c6ad7eaf1d590214288aa39
+deleted: sha256:b0e251c6cbaedf907a362e99eaf1784266dbac01a76c840ae3a12d09c079ee48
+deleted: sha256:0f02bc77b349dd5a8dd9193b62c2987f87143656d46c6bbd301662e13d7498ca
+untagged: rotorocloud/webapp-mysql:latest
+untagged: rotorocloud/webapp-mysql@sha256:00c45f02730bc5cc06a71098ca43ed3ecdfd3639ffd48398e5c378029e7cfb3f
+deleted: sha256:8f183a7f22c73583a265c0f450ad15e63b3d98deb6e9ba3572d6d2f429b51e55
+deleted: sha256:1775a2659e68e56be314103a1f1f9482d7c78e765e278e86642c63e0d181d64d
+deleted: sha256:fa81ce27ddea143ed45cd4c3925f9d514dd9549415656b253f52b92bff5950eb
+deleted: sha256:4ac6a74f9d1bf1e79a6ed8a39309b255b063b90df5751d404081cefb4c181c94
+deleted: sha256:8eada604a49ded3384735fece3c0abb0e13b31828e74f013b83e5a8b81ce4847
+deleted: sha256:843d9df39604c5fb7d00e748539897a2d95f1166081139221a940a60f2715963
+deleted: sha256:5d3b2d619709e7e22cd790668544ec7eb6a7b27ea41878ff2d515b12dcb4b978
+deleted: sha256:249a5704285815266ba3959148b6d3626eccb4357d1a4894fd12912b4bf0eb02
+deleted: sha256:ace0eda3e3be35a979cec764a3321b4c7d0b9e4bb3094d20d3ff6782961a8d54
+untagged: alpine:latest
+untagged: alpine@sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1
+deleted: sha256:9234e8fb04c47cfe0f49931e4ac7eb76fa904e33b7f8576aec0501c085f02516
+deleted: sha256:418dccb7d85a63a6aa574439840f7a6fa6fd2321b3e2394568a317735e867d35
+untagged: postgres:latest
+untagged: postgres@sha256:4d89c904835259bc58876520e56267ca07a4ebd6a027f7814bbbf91b50d685be
+deleted: sha256:8663c6099632b20b61322e6f9a0a6aa4034ed061bfec05949566f352b92dc5fa
+deleted: sha256:eec7d8f5fc4d87c1e44450af45a9f1a7eef5b2e76d9ae894a9aa00981bd962ae
+deleted: sha256:3a5a2458950aafacb2fc3b02babd28d2fd6c4cce738978e85c186b654adf34e6
+deleted: sha256:1b239c583616f7ecbb1e16e80768dcbfff57051e988f44b6389b17525d496010
+deleted: sha256:afa5821534cbc5fcb8dbab5c3f8ca18b3149be0eaaae55a420a6fa6097cadff1
+deleted: sha256:3531aba21ee83b011a92aa638ae2f6f71294973ae9dc125fe78dabf42109ad1f
+deleted: sha256:81de8fb5c817f925b43e3ec62fc7248da62a9c94540b2d577e4725515260bed4
+deleted: sha256:dcb438c5dea64d4ec513bba012388cc47aac5fbae2308184f5ae771d8578357b
+deleted: sha256:99dd9c2453bb9fbd53793af006c243431915ffa4e358193b98df596e27caafaa
+deleted: sha256:0bbba2cf67757a51870006053fefa817bad3b4dfb8ddce65a54419190bcb0f8c
+deleted: sha256:241a524d36c711479e5b61ba7373153a4887a6c79b2784d943bfbb8b8c9ac985
+deleted: sha256:5fbc9700dbf6c5c044879ba4d81e35a8540870393c25c9468581563b18b77a88
+deleted: sha256:7a9f2029c5ff74bb4fe74341492c10de1caab925768261ba7456b1954be96990
+deleted: sha256:19750c50b2dfb82820702d4321b4d44c91eb3026f33ceb14e3f7d2b6fc2211f7
+deleted: sha256:7cc7fe68eff66f19872441a51938eecc4ad33746d2baa3abc081c1e6fe25988e
+
+Total reclaimed space: 1.876GB
+
+
+~ took 24s 
+root@controlplane ▶ Y
+bash: Y: command not found
+
+~ 
+root@controlplane ✗ docker image ls
+REPOSITORY   TAG       IMAGE ID       CREATED       SIZE
+registry     2         26b2eb03618e   2 years ago   25.4MB
+
+~ 
+root@controlplane ▶ curl -X GET http://localhost:5000/v2/_catalog
+{"repositories":["httpd","nginx"]}
+
+~ 
+root@controlplane ▶ docker pull localhost:5000/nginx
+docker pull localhost:5000/httpd
+Using default tag: latest
+latest: Pulling from nginx
+82ccbaf04429: Pull complete 
+375a694db734: Pull complete 
+5f825f15e2e0: Pull complete 
+16d05858bb8d: Pull complete 
+08cfef42fd24: Pull complete 
+3cc5fdd1317a: Pull complete 
+4f4e50e20765: Pull complete 
+Digest: sha256:e6bfcf89913b1bd5712280b08c18adfe43f7976816060be61d98e9f08465c08d
+Status: Downloaded newer image for localhost:5000/nginx:latest
+localhost:5000/nginx:latest
+Using default tag: latest
+latest: Pulling from httpd
+b96413fb491a: Pull complete 
+af3b83c443ec: Pull complete 
+4f4fb700ef54: Pull complete 
+6c19a85825c3: Pull complete 
+12844f4198f6: Pull complete 
+fbb3c2cad9f8: Pull complete 
+Digest: sha256:5b81c69bf03ca93033113c769559b902e06fafceecfbf7ed73e21fe4aa106c29
+Status: Downloaded newer image for localhost:5000/httpd:latest
+localhost:5000/httpd:latest
+
+~ took 1m25s 
+root@controlplane ▶ # Загрузка образа nginx
+docker pull localhost:5000/nginx
+
+# Загрузка образа httpd
+docker pull localhost:5000/httpd
+Using default tag: latest
+latest: Pulling from nginx
+Digest: sha256:e6bfcf89913b1bd5712280b08c18adfe43f7976816060be61d98e9f08465c08d
+Status: Image is up to date for localhost:5000/nginx:latest
+localhost:5000/nginx:latest
+Using default tag: latest
+latest: Pulling from httpd
+Digest: sha256:5b81c69bf03ca93033113c769559b902e06fafceecfbf7ed73e21fe4aa106c29
+Status: Image is up to date for localhost:5000/httpd:latest
+localhost:5000/httpd:latest
+
+~ 
+root@controlplane ▶ docker image ls
+REPOSITORY             TAG       IMAGE ID       CREATED       SIZE
+localhost:5000/nginx   latest    203ad09fc156   7 weeks ago   192MB
+localhost:5000/httpd   latest    2416cb32cb59   8 weeks ago   117MB
+registry               2         26b2eb03618e   2 years ago   25.4MB
+
+~ 
+root@controlplane ▶ # Остановка контейнера
+docker stop my-registry
+
+# Удаление контейнера
+docker rm my-registry
+
+# Удаление образа (опционально)
+docker rmi registry:2
+my-registry
+my-registry
+Untagged: registry:2
+Untagged: registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+Deleted: sha256:26b2eb03618e749084668eaff68cff8f81dda12d06ac641be7a6398b82a6f25b
+Deleted: sha256:d0d58372b64cbe0bd8c1300a76f4a2a29ceac9c24878064778170f3cc6b6958c
+Deleted: sha256:ad7b5fa2063c245cce8b9b07820829f1c394651e3b73b6966866f2dacf36bdda
+Deleted: sha256:78eca7e96340d3410d2e4292098c1e496976add50025c9a6e6e45617397cb19c
+Deleted: sha256:d0983639fe984f22d91f298ea9594c0fffe62210427db91fa891b83b92dd6b84
+Deleted: sha256:f44f286046d9443b2aeb895c0e1f4e688698247427bca4d15112c8e3432a803e
+
+~ 
+root@controlplane ▶ 
