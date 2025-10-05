@@ -1,0 +1,262 @@
+
+~ 
+root@controlplane01 ▶ docker run -d --name alpine-100mb --memory=100m alpine top
+Unable to find image 'alpine:latest' locally
+latest: Pulling from library/alpine
+9824c27679d3: Pull complete 
+Digest: sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1
+Status: Downloaded newer image for alpine:latest
+WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.
+4287428c03924fa70a16a47f9aa8394eb56f601be806d0718667327f995f11d2
+
+~ took 2s 
+root@controlplane01 ▶ docker run -d --name cpu-limited-container --cpus=0.25 -v /root/cpu-stress.sh:/cpu-stress.sh alpine sh /cpu-stress.sh
+3bcac525b7d311aff4a3e7d98483cc562e802ac0123ea82787ba39d944be699b
+
+~ 
+root@controlplane01 ▶ docker stats --no-stream
+CONTAINER ID   NAME           CPU %     MEM USAGE / LIMIT   MEM %     NET I/O       BLOCK I/O    PIDS
+4287428c0392   alpine-100mb   0.00%     820KiB / 100MiB     0.80%     126B / 126B   246kB / 0B   1
+
+~ 
+root@controlplane01 ▶ docker stats --no-stream
+CONTAINER ID   NAME           CPU %     MEM USAGE / LIMIT   MEM %     NET I/O       BLOCK I/O    PIDS
+4287428c0392   alpine-100mb   0.00%     820KiB / 100MiB     0.80%     126B / 126B   246kB / 0B   1
+
+~ 
+root@controlplane01 ▶ docker run -it alpine ip addr show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0@if12: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether ea:c0:d9:cd:18:60 brd ff:ff:ff:ff:ff:ff
+    inet 172.17.0.3/16 brd 172.17.255.255 scope global eth0
+       valid_lft forever preferred_lft forever
+
+~ 
+root@controlplane01 ▶ docker run -it --net=host alpine ip addr show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP qlen 1000
+    link/ether 52:54:00:2d:5c:c4 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.121.228/24 brd 192.168.121.255 scope global dynamic eth0
+       valid_lft 2698sec preferred_lft 2698sec
+    inet6 fe80::5054:ff:fe2d:5cc4/64 scope link 
+       valid_lft forever preferred_lft forever
+3: eth1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP qlen 1000
+    link/ether 52:54:00:86:d2:0f brd ff:ff:ff:ff:ff:ff
+    inet 192.168.66.11/24 brd 192.168.66.255 scope global eth1
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5054:ff:fe86:d20f/64 scope link 
+       valid_lft forever preferred_lft forever
+4: docker0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP 
+    link/ether 32:9b:11:bd:ba:0a brd ff:ff:ff:ff:ff:ff
+    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0
+       valid_lft forever preferred_lft forever
+5: veth9e2a2ec@eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master docker0 state UP 
+    link/ether ea:6a:f8:b0:2a:00 brd ff:ff:ff:ff:ff:ff
+
+~ 
+root@controlplane01 ▶ docker run -it alpine ps aux
+PID   USER     TIME  COMMAND
+    1 root      0:00 ps aux
+
+~ 
+root@controlplane01 ▶ docker run -it --pid=host alpine ps aux
+PID   USER     TIME  COMMAND
+    1 root      0:35 {systemd} /sbin/init
+    2 root      0:00 [kthreadd]
+    3 root      0:00 [rcu_gp]
+    4 root      0:00 [rcu_par_gp]
+    6 root      0:00 [kworker/0:0H-kb]
+    8 root      0:00 [mm_percpu_wq]
+    9 root      0:01 [ksoftirqd/0]
+   10 root      0:02 [rcu_sched]
+   11 root      0:00 [migration/0]
+   12 root      0:00 [idle_inject/0]
+   14 root      0:00 [cpuhp/0]
+   15 root      0:00 [cpuhp/1]
+   16 root      0:00 [idle_inject/1]
+   17 root      0:00 [migration/1]
+   18 root      0:01 [ksoftirqd/1]
+   20 root      0:00 [kworker/1:0H-kb]
+   21 root      0:00 [kdevtmpfs]
+   22 root      0:00 [netns]
+   23 root      0:00 [rcu_tasks_kthre]
+   24 root      0:00 [kauditd]
+   25 root      0:00 [khungtaskd]
+   26 root      0:00 [oom_reaper]
+   27 root      0:00 [writeback]
+   28 root      0:00 [kcompactd0]
+   29 root      0:00 [ksmd]
+   30 root      0:00 [khugepaged]
+   77 root      0:00 [kintegrityd]
+   78 root      0:00 [kblockd]
+   79 root      0:00 [blkcg_punt_bio]
+   80 root      0:00 [tpm_dev_wq]
+   81 root      0:00 [ata_sff]
+   82 root      0:00 [md]
+   83 root      0:00 [edac-poller]
+   84 root      0:00 [devfreq_wq]
+   85 root      0:00 [watchdogd]
+   88 root      0:00 [kswapd0]
+   89 root      0:00 [ecryptfs-kthrea]
+   91 root      0:00 [kthrotld]
+   92 root      0:00 [acpi_thermal_pm]
+   93 root      0:00 [scsi_eh_0]
+   94 root      0:00 [scsi_tmf_0]
+   95 root      0:00 [scsi_eh_1]
+   96 root      0:00 [scsi_tmf_1]
+   98 root      0:00 [vfio-irqfd-clea]
+   99 root      0:00 [ipv6_addrconf]
+  110 root      0:00 [kstrp]
+  113 root      0:00 [kworker/u5:0]
+  126 root      0:00 [charger_manager]
+  172 root      0:00 [cryptd]
+  235 root      0:00 [raid5wq]
+  285 root      0:00 [kworker/1:1H-kb]
+  287 root      0:01 [jbd2/vda3-8]
+  288 root      0:00 [ext4-rsv-conver]
+  347 root      0:21 /lib/systemd/systemd-journald
+  374 root      0:53 /lib/systemd/systemd-udevd
+  378 root      0:00 [kworker/0:1H-kb]
+  507 root      0:00 [kaluad]
+  508 root      0:00 [kmpath_rdacd]
+  509 root      0:00 [kmpathd]
+  510 root      0:00 [kmpath_handlerd]
+  511 root      0:04 /sbin/multipathd -d -s
+  523 root      0:00 [jbd2/vda1-8]
+  524 root      0:00 [ext4-rsv-conver]
+  550 101       0:00 /lib/systemd/systemd-resolved
+  551 102       0:00 /lib/systemd/systemd-timesyncd
+  583 root      0:00 /usr/sbin/haveged --Foreground --verb
+  612 root      0:03 /usr/lib/accountsservice/accounts-dae
+  613 103       0:07 /usr/bin/dbus-daemon --system --addre
+  622 root      0:01 /usr/sbin/irqbalance --foreground
+  623 root      0:00 {networkd-dispat} /usr/bin/python3 /u
+  625 root      0:00 /usr/lib/policykit-1/polkitd --no-deb
+  626 104       0:03 /usr/sbin/rsyslogd -n -iNONE
+  630 root      0:03 /lib/systemd/systemd-logind
+  634 root      0:00 /usr/lib/udisks2/udisksd
+  672 root      0:00 /usr/sbin/cron -f
+  676 root      0:03 /usr/bin/ttyd -p 8080 --ping-interval
+  677 root      0:26 /usr/bin/containerd
+  679 bin       0:00 /usr/sbin/atd -f
+  696 root      0:00 /sbin/agetty -o -p -- \u --noclear tt
+  704 root      0:00 /usr/sbin/ModemManager
+  735 root      0:02 /usr/sbin/ifplugd -i eth0 -q -f -u0 -
+  742 root      4:46 /usr/bin/falco --pidfile=/var/run/fal
+  770 root      0:00 {unattended-upgr} /usr/bin/python3 /u
+  858 root      0:08 /usr/bin/dockerd -H fd:// --container
+ 1060 root      0:00 {none} bpfilter_umh
+ 1501 root      0:00 sshd: /usr/sbin/sshd -D [listener] 0 
+ 1760 100       0:00 /lib/systemd/systemd-networkd
+63888 root      0:01 [kworker/1:2-eve]
+65558 root      0:01 /usr/libexec/fwupd/fwupd
+65594 root      0:00 gpg-agent --homedir /var/lib/fwupd/gn
+66862 root      0:00 [kworker/0:3-eve]
+68027 root      0:00 [kworker/u4:2-ev]
+68385 root      0:00 [kworker/1:1-eve]
+68581 root      0:00 su -
+68584 root      0:00 /lib/systemd/systemd --user
+68586 root      0:00 (sd-pam)
+68594 root      0:00 -bash
+68723 root      0:00 /usr/bin/containerd-shim-runc-v2 -nam
+68750 root      0:00 top
+69007 root      0:00 [kworker/u4:0-ev]
+69120 root      0:00 [kworker/0:2-eve]
+69768 root      0:00 [kworker/0:1-eve]
+69889 root      0:00 [kworker/1:0-eve]
+69927 root      0:00 [kworker/u4:1-ev]
+70889 root      0:00 [kworker/u4:3]
+71251 root      0:00 [kworker/0:0-eve]
+71723 root      0:00 [kworker/1:3]
+71728 root      0:00 docker run -it --pid=host alpine ps a
+71747 root      0:00 /usr/bin/containerd-shim-runc-v2 -nam
+71771 root      0:00 ps aux
+71772 root      0:00 /lib/systemd/systemd-udevd
+71773 root      0:00 /lib/systemd/systemd-udevd
+71774 root      0:00 /lib/systemd/systemd-udevd
+71775 root      0:00 /lib/systemd/systemd-udevd
+71776 root      0:00 /lib/systemd/systemd-udevd
+71777 root      0:00 /lib/systemd/systemd-udevd
+71778 root      0:00 /lib/systemd/systemd-udevd
+71784 root      0:00 /lib/systemd/systemd-udevd
+71785 root      0:00 /lib/systemd/systemd-udevd
+71786 root      0:00 /lib/systemd/systemd-udevd
+71787 root      0:00 /lib/systemd/systemd-udevd
+71788 root      0:00 /lib/systemd/systemd-udevd
+71789 root      0:00 /lib/systemd/systemd-udevd
+71790 root      0:00 /lib/systemd/systemd-udevd
+71801 root      0:00 [runc]
+
+~ 
+root@controlplane01 ▶ docker run -d --name http nginx:alpine
+Unable to find image 'nginx:alpine' locally
+alpine: Pulling from library/nginx
+9824c27679d3: Already exists 
+6bc572a340ec: Pull complete 
+403e3f251637: Pull complete 
+9adfbae99cb7: Pull complete 
+7a8a46741e18: Pull complete 
+c9ebe2ff2d2c: Pull complete 
+a992fbc61ecc: Pull complete 
+cb1ff4086f82: Pull complete 
+Digest: sha256:42a516af16b852e33b7682d5ef8acbd5d13fe08fecadc7ed98605ba5e3b26ab8
+Status: Downloaded newer image for nginx:alpine
+c1137a3d2e35934a66988e9ea1fcc324b44dc7a52d214e6310ebedf2cc068d56
+
+~ took 4s 
+root@controlplane01 ▶ docker ps
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS          PORTS     NAMES
+c1137a3d2e35   nginx:alpine   "/docker-entrypoint.…"   3 seconds ago    Up 2 seconds    80/tcp    http
+4287428c0392   alpine         "top"                    14 minutes ago   Up 14 minutes             alpine-100mb
+
+~ 
+root@controlplane01 ▶ docker run --net=container:http benhall/curl curl -s localhost
+Unable to find image 'benhall/curl:latest' locally
+latest: Pulling from benhall/curl
+12b41071e6ce: Pull complete 
+fb1cef6edba2: Pull complete 
+a3ed95caeb02: Pull complete 
+Digest: sha256:637b3e063550593071b172916c896ea3590d4ecd67ae2399e54672b5770e114e
+Status: Downloaded newer image for benhall/curl:latest
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+
+~ 
+root@controlplane01 ▶ docker run --pid=container:http alpine ps aux
+PID   USER     TIME  COMMAND
+    1 root      0:00 nginx: master process nginx -g daemon off;
+   30 101       0:00 nginx: worker process
+   31 101       0:00 nginx: worker process
+   32 root      0:00 ps aux
+
+~ 
+root@controlplane01 ▶ 
